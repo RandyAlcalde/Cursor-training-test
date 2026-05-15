@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Charter POC — full app (ui-preview.html)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        line-height: 1.5;
+        color: #0f172a;
+        background: #e2e8f0;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+      .banner {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 0.65rem 1.25rem;
+        font-size: 0.85rem;
+      }
+      .banner code {
+        background: rgb(255 255 255 / 12%);
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+      }
+      .banner-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin-top: 0.35rem;
+      }
+      .banner input[type="text"] {
+        min-width: 12rem;
+        flex: 1;
+        max-width: 22rem;
+        padding: 0.25rem 0.45rem;
+        border-radius: 4px;
+        border: 1px solid #475569;
+        background: #1e293b;
+        color: #f8fafc;
+      }
+      .hidden,
+      .step.hidden {
+        display: none !important;
+      }
+      .page {
+        min-height: auto;
+        padding: 2rem 1.5rem 3rem;
+        background: #f1f5f9;
+      }
+      .page-inner {
+        max-width: 840px;
+        margin: 0 auto;
+      }
+      .page-wide .page-inner {
+        max-width: 1100px;
+      }
+      .screen-label {
+        display: inline-block;
+        margin: 0 0 1rem;
+        padding: 0.25rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #0369a1;
+        background: #e0f2fe;
+        border-radius: 999px;
+        border: 1px solid #7dd3fc;
+      }
+      .page-header h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+      }
+      .lede {
+        margin: 0 0 1.5rem;
+        color: #334155;
+        max-width: 62ch;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+      }
+      .panel-title {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .file-label {
+        font-weight: 600;
+      }
+      .file-ok {
+        margin: 0;
+        color: #0f766e;
+      }
+      .artifact-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .artifact-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .artifact-row--poc {
+        border-color: #bae6fd;
+        background: #f0f9ff;
+      }
+      .artifact-row--non-poc {
+        background: #fafafa;
+      }
+      .artifact-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+      .badge--poc {
+        color: #075985;
+        background: #e0f2fe;
+        border-color: #7dd3fc;
+      }
+      .badge--non-poc {
+        color: #57534e;
+        background: #f5f5f4;
+        border-color: #d6d3d1;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn.primary {
+        background: #0ea5e9;
+        color: #fff;
+        border-color: #0284c7;
+      }
+      .btn.secondary {
+        background: #fff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      .page-footer {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 0.9rem;
+      }
+      .panel--warnings {
+        border-color: #fcd34d;
+        background: #fffbeb;
+      }
+      .warning-list,
+      .missing-list {
+        margin: 0.5rem 0 0;
+        padding-left: 1.25rem;
+        color: #92400e;
+      }
+      .missing-list {
+        columns: 2;
+        gap: 1rem;
+      }
+      .facts-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        margin-top: 0.75rem;
+      }
+      .fact-row {
+        display: grid;
+        grid-template-columns: minmax(10rem, 14rem) 1fr;
+        gap: 0.5rem 1rem;
+        align-items: center;
+        padding: 0.35rem 0;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .fact-label {
+        font-weight: 600;
+        color: #334155;
+      }
+      .fact-input {
+        width: 100%;
+        max-width: 36rem;
+        padding: 0.35rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        font-family: inherit;
+      }
+      .field-error {
+        padding: 0.65rem 0.75rem;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+      }
+      .link-muted {
+        color: #0369a1;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font: inherit;
+        padding: 0;
+      }
+      .workspace-page-static {
+        display: grid;
+        grid-template-columns: minmax(240px, 280px) 1fr;
+        min-height: 520px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgb(15 23 42 / 8%);
+        background: #fff;
+      }
+      .ws-left {
+        background: #fff;
+        border-right: 1px solid #e2e8f0;
+        padding: 1rem 0.9rem 1.25rem;
+      }
+      .ws-right {
+        background: #f8fafc;
+        padding: 1rem 1.1rem 1.25rem;
+        min-width: 0;
+      }
+      .ws-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .ws-select {
+        padding: 0.35rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        min-width: 14rem;
+        font: inherit;
+      }
+      .ws-pill {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+      }
+      .ws-editor,
+      .ws-chat {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.85rem;
+        margin-bottom: 0.85rem;
+      }
+      .draft-area {
+        width: 100%;
+        min-height: 7rem;
+        padding: 0.5rem 0.6rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font: inherit;
+        resize: vertical;
+      }
+      .ws-bubble {
+        border-radius: 8px;
+        padding: 0.45rem 0.55rem;
+        margin: 0.4rem 0;
+        font-size: 0.88rem;
+        border: 1px solid #e2e8f0;
+        white-space: pre-wrap;
+      }
+      .ws-bubble.user {
+        background: #f8fafc;
+      }
+      .ws-bubble.asst {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+      }
+      .ws-bubble small {
+        display: block;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #64748b;
+        margin-bottom: 0.2rem;
+      }
+      .ws-chat-row {
+        display: flex;
+        gap: 0.45rem;
+        margin-top: 0.5rem;
+      }
+      .ws-chat-row input {
+        flex: 1;
+        padding: 0.4rem 0.5rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font: inherit;
+      }
+      .ws-export-ready {
+        color: #0f766e;
+        font-weight: 700;
+      }
+      .ws-export-blocked {
+        color: #b45309;
+        font-weight: 700;
+      }
+      .chat-log {
+        max-height: 220px;
+        overflow: auto;
+        margin: 0.5rem 0;
+      }
+      @media (max-width: 800px) {
+        .workspace-page-static {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div>
+        <strong>Charter POC</strong> — same flows as the React app: session → parse → preview → workspace → ZIP export.
+        Open via <code>file://</code> or serve from the API (<code>/ui</code>); API calls use the base URL below.
+      </div>
+      <div class="banner-row">
+        <label>API base <input type="text" id="api-base" autocomplete="off" /></label>
+        <span id="banner-session" class="muted"></span>
+      </div>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div id="step-upload" class="step page">
+      <div class="page-inner">
+        <span class="screen-label">1 · Upload</span>
+        <header class="page-header">
+          <h1>Charter upload</h1>
+          <p class="lede">
+            Choose the official Project Charter (.xlsx) and output documents. Requires
+            <code>uvicorn charter_poc.api.app:app --port 8000</code> (and CORS allows file origins).
+          </p>
+        </header>
+        <p id="upload-err" class="field-error hidden" role="alert"></p>
+        <p id="upload-session-hint" class="muted hidden" style="margin: -0.5rem 0 1rem"></p>
+        <section class="panel">
+          <h2 class="panel-title">Charter workbook</h2>
+          <div class="field">
+            <label class="file-label" for="charter-file">Upload Project Charter (.xlsx)</label>
+            <input id="charter-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            <p id="upload-file-name" class="file-ok muted">No file selected</p>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Output documents</h2>
+            <button type="button" class="btn secondary" id="btn-select-all">Select all</button>
+          </div>
+          <ul class="artifact-list" id="artifact-list"></ul>
+        </section>
+        <footer class="page-footer">
+          <button type="button" class="btn primary" id="btn-to-preview" disabled>Continue to parse preview</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Step 2: Preview -->
+    <div id="step-preview" class="step page hidden">
+      <div class="page-inner">
+        <span class="screen-label">2 · Parse preview</span>
+        <header class="page-header">
+          <h1>Parse preview</h1>
+          <p class="lede">Facts from <strong id="preview-fname"></strong>. Edit values before the review workspace.</p>
+        </header>
+        <p id="preview-err" class="field-error hidden" role="alert"></p>
+        <section class="panel panel--warnings" id="panel-warnings-wrap">
+          <h2 class="panel-title">Parse warnings</h2>
+          <ul class="warning-list" id="list-warnings"></ul>
+        </section>
+        <section class="panel" id="panel-missing-wrap">
+          <h2 class="panel-title">Missing fields (gaps)</h2>
+          <ul class="missing-list" id="list-missing"></ul>
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">Source facts</h2>
+          <div class="facts-grid" id="facts-editor"></div>
+        </section>
+        <footer class="page-footer">
+          <button type="button" class="btn secondary" id="btn-back-upload">← Back</button>
+          <button type="button" class="btn primary" id="btn-to-workspace">Continue to workspace</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Step 3: Workspace -->
+    <div id="step-workspace" class="step page page-wide hidden">
+      <div class="page-inner">
+        <span class="screen-label">3 · Workspace</span>
+        <p class="lede">Approve each required section for selected POC outputs, then download the ZIP (same as React app).</p>
+        <p id="ws-err" class="field-error hidden" role="alert"></p>
+        <div class="workspace-page-static">
+          <aside class="ws-left">
+            <h1 style="margin: 0 0 0.35rem; font-size: 1.15rem">Review workspace</h1>
+            <p class="muted" style="margin: 0 0 0.75rem; font-size: 0.82rem">Session + charter summary</p>
+            <div class="panel" style="padding: 0.75rem; margin-bottom: 0.65rem">
+              <h2 class="panel-title">Charter</h2>
+              <p id="ws-charter-name" style="margin: 0; font-weight: 600"></p>
+            </div>
+            <div class="panel" style="padding: 0.75rem; margin-bottom: 0.65rem">
+              <h2 class="panel-title">Selected outputs</h2>
+              <ul id="ws-selected-list" style="margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.9rem"></ul>
+            </div>
+            <div class="panel" style="padding: 0.75rem">
+              <h2 class="panel-title">Export (POC)</h2>
+              <p id="ws-export-gate" class="ws-export-blocked"></p>
+              <p id="ws-session-err" class="field-error hidden" style="margin-top: 0.5rem"></p>
+              <p id="ws-export-err" class="field-error hidden" style="margin-top: 0.5rem"></p>
+              <div style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem">
+                <button type="button" class="btn secondary" id="btn-approve-all">Approve all required sections</button>
+                <button type="button" class="btn primary" id="btn-export" disabled>Download POC package</button>
+              </div>
+            </div>
+            <button type="button" class="link-muted" id="btn-back-preview" style="margin-top: 0.65rem">← Parse preview</button>
+          </aside>
+          <section class="ws-right">
+            <div class="ws-toolbar">
+              <label for="ws-section" style="font-weight: 600">Section</label>
+              <select id="ws-section" class="ws-select"></select>
+              <span id="ws-approval-pill" class="ws-pill">Pending</span>
+            </div>
+            <div class="ws-editor">
+              <strong style="font-size: 0.9rem">Section draft (markdown)</strong>
+              <textarea id="ws-body" class="draft-area"></textarea>
+              <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.45rem">
+                <button type="button" class="btn secondary" id="btn-regenerate">Regenerate</button>
+                <button type="button" class="btn primary" id="btn-approve-section">Approve section</button>
+              </div>
+            </div>
+            <div class="ws-chat">
+              <h2 class="panel-title" style="margin: 0 0 0.35rem">AI assistant (local stub)</h2>
+              <p class="muted" style="margin: 0; font-size: 0.82rem" id="ws-ai-status">Idle</p>
+              <div class="chat-log" id="chat-log"></div>
+              <div class="ws-chat-row">
+                <input type="text" id="chat-input" placeholder="Message…" />
+                <button type="button" class="btn primary" id="btn-chat-send">Send</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Results -->
+    <div id="step-results" class="step page hidden">
+      <div class="page-inner">
+        <span class="screen-label">4 · Results</span>
+        <header class="page-header">
+          <h1>Export results</h1>
+          <p class="lede">ZIP was generated by the API (session cleared server-side after download).</p>
+        </header>
+        <section class="panel">
+          <h2 class="panel-title">Summary</h2>
+          <dl class="facts-grid" style="display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.25rem">
+            <dt class="fact-label" style="margin: 0">Confidence</dt>
+            <dd style="margin: 0" id="res-confidence"></dd>
+            <dt class="fact-label" style="margin: 0">Assumptions</dt>
+            <dd style="margin: 0" id="res-assumptions"></dd>
+            <dt class="fact-label" style="margin: 0">Generated files</dt>
+            <dd style="margin: 0" id="res-files"></dd>
+            <dt class="fact-label" style="margin: 0">Excluded selections</dt>
+            <dd style="margin: 0" id="res-excluded"></dd>
+          </dl>
+          <footer class="page-footer">
+            <a class="btn primary" id="res-download" href="#" download="charter_poc_outputs.zip">Download again</a>
+            <button type="button" class="btn secondary" id="btn-restart">Start over</button>
+          </footer>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var POC_BY_ART = { kickoff: "kickoff-deck", timeline: "detailed-timeline" };
+        var ARTIFACTS = [
+          { id: "kickoff-deck", label: "Kickoff deck", poc: true },
+          { id: "detailed-timeline", label: "Detailed timeline", poc: true },
+          { id: "ms-project-export", label: "MS Project export", poc: false },
+          { id: "funding-allocation-engine", label: "Funding allocation engine", poc: false },
+          { id: "forecast-hours-workbook", label: "Forecast hours workbook", poc: false },
+          { id: "comms-workbook", label: "Comms workbook", poc: false },
+          { id: "raci-workbook", label: "RACI workbook", poc: false },
+          { id: "purchase-orders-tracker", label: "Purchase Orders tracker", poc: false },
+        ];
+        var REVIEW_SECTIONS = [
+          { id: "kickoff_overview", label: "Kickoff — Overview", artifact: "kickoff" },
+          { id: "kickoff_schedule", label: "Kickoff — Schedule summary", artifact: "kickoff" },
+          { id: "kickoff_budget", label: "Kickoff — Budget overview", artifact: "kickoff" },
+          { id: "kickoff_risks", label: "Kickoff — Key risks", artifact: "kickoff" },
+          { id: "kickoff_org", label: "Kickoff — Organization", artifact: "kickoff" },
+          { id: "kickoff_cadences", label: "Kickoff — Cadences", artifact: "kickoff" },
+          { id: "kickoff_next_steps", label: "Kickoff — Next steps", artifact: "kickoff" },
+          { id: "timeline_rows", label: "Timeline — Rows", artifact: "timeline" },
+          { id: "timeline_assumptions", label: "Timeline — Comments / assumptions", artifact: "timeline" },
+        ];
+        var FACT_FIELDS = [
+          { key: "project_name", label: "Project name" },
+          { key: "budget_capital_by_fy", label: "Budget capital by FY" },
+          { key: "budget_expense_by_fy", label: "Budget expense by FY" },
+          { key: "budget_year0_by_fy", label: "Budget year0 by FY" },
+          { key: "budget_investments_by_fy", label: "Budget investments by FY" },
+          { key: "project_npv", label: "Project NPV" },
+          { key: "five_year_rm_impact", label: "Five year R&M impact" },
+          { key: "irr", label: "IRR" },
+          { key: "payback_years", label: "Payback years" },
+          { key: "portfolio", label: "Portfolio" },
+          { key: "submitted_by", label: "Submitted by" },
+          { key: "solution_owner", label: "Solution owner" },
+          { key: "eit_vp", label: "EIT VP" },
+          { key: "project_start_date", label: "Project start" },
+          { key: "project_end_date", label: "Project end" },
+          { key: "health_indicator", label: "Health indicator" },
+          { key: "category", label: "Category" },
+          { key: "out_of_support_date", label: "Out of support date" },
+          { key: "project_description", label: "Project description" },
+          { key: "risk_of_not_doing", label: "Risk of not doing" },
+        ];
+
+        function defaultApiBase() {
+          if (location.protocol === "file:") return "http://127.0.0.1:8000";
+          return "";
+        }
+
+        function apiBase() {
+          var el = document.getElementById("api-base");
+          var v = (el && el.value) || "";
+          return v.replace(/\/$/, "");
+        }
+
+        function api(path) {
+          return apiBase() + path;
+        }
+
+        var state = {
+          sessionId: null,
+          charterName: "",
+          parseResult: null,
+          facts: {},
+          selected: { "kickoff-deck": true, "detailed-timeline": true },
+          reviewBodies: {},
+          approvals: {},
+          activeSection: REVIEW_SECTIONS[0].id,
+          chatMessages: [],
+          confidenceOverall: 72,
+          assumptionCount: 0,
+          exportBlobUrl: null,
+          exportMeta: {},
+        };
+
+        REVIEW_SECTIONS.forEach(function (s) {
+          state.reviewBodies[s.id] = "";
+          state.approvals[s.id] = "pending";
+        });
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        function show(el, on) {
+          el.classList.toggle("hidden", !on);
+        }
+        function showStep(name) {
+          ["step-upload", "step-preview", "step-workspace", "step-results"].forEach(function (id) {
+            $(id).classList.toggle("hidden", id !== "step-" + name);
+          });
+        }
+
+        function selectedSet() {
+          var o = {};
+          Object.keys(state.selected).forEach(function (k) {
+            if (state.selected[k]) o[k] = true;
+          });
+          return o;
+        }
+
+        function reviewSectionsForGate() {
+          var sel = selectedSet();
+          return REVIEW_SECTIONS.filter(function (s) {
+            return sel[POC_BY_ART[s.artifact]];
+          });
+        }
+
+        function blockingIds() {
+          return reviewSectionsForGate()
+            .filter(function (s) {
+              return state.approvals[s.id] !== "approved";
+            })
+            .map(function (s) {
+              return s.id;
+            });
+        }
+
+        function canExport() {
+          return blockingIds().length === 0;
+        }
+
+        function normalizeFacts(raw) {
+          var out = {};
+          FACT_FIELDS.forEach(function (f) {
+            var v = raw[f.key];
+            if (v === undefined || v === null || String(v).trim() === "") out[f.key] = null;
+            else out[f.key] = String(v);
+          });
+          return out;
+        }
+
+        function setBannerSession() {
+          var t = $("banner-session");
+          if (!state.sessionId) t.textContent = "Session: (not created)";
+          else t.textContent = "Session: " + state.sessionId.slice(0, 8) + "…";
+        }
+
+        async function initSession() {
+          try {
+            var r = await fetch(api("/api/sessions"), { method: "POST" });
+            if (!r.ok) throw new Error("Session HTTP " + r.status);
+            var j = await r.json();
+            state.sessionId = j.session_id;
+            setBannerSession();
+            $("ws-session-err").classList.add("hidden");
+          } catch (e) {
+            state.sessionId = null;
+            setBannerSession();
+            var msg = e instanceof Error ? e.message : String(e);
+            $("ws-session-err").textContent = "Session failed: " + msg + " — is the API running on the base URL?";
+            $("ws-session-err").classList.remove("hidden");
+          }
+          syncUploadButton();
+          updateUploadHints();
+        }
+
+        function syncUploadButton() {
+          var f = $("charter-file").files && $("charter-file").files[0];
+          // Only a file is required — session is created on Continue if missing (API may start after page load).
+          $("btn-to-preview").disabled = !f;
+        }
+
+        function updateUploadHints() {
+          var hint = $("upload-session-hint");
+          var f = $("charter-file").files && $("charter-file").files[0];
+          if (!f) {
+            hint.classList.add("hidden");
+            return;
+          }
+          hint.classList.remove("hidden");
+          if (state.sessionId) {
+            hint.textContent = "Session ready — click Continue to parse.";
+            hint.style.color = "";
+          } else {
+            hint.textContent =
+              "Tip: click Continue to connect to the API. If it fails, run the server (e.g. .\\scripts\\start_poc.ps1) and set API base to http://127.0.0.1:8000";
+            hint.style.color = "#b45309";
+          }
+        }
+
+        function renderArtifacts() {
+          var ul = $("artifact-list");
+          ul.innerHTML = "";
+          ARTIFACTS.forEach(function (a) {
+            var li = document.createElement("li");
+            li.className = "artifact-row " + (a.poc ? "artifact-row--poc" : "artifact-row--non-poc");
+            var main = document.createElement("div");
+            main.className = "artifact-main";
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = !!state.selected[a.id];
+            cb.dataset.id = a.id;
+            cb.addEventListener("change", function () {
+              state.selected[a.id] = cb.checked;
+            });
+            var lab = document.createElement("label");
+            lab.textContent = a.label;
+            lab.style.fontWeight = "500";
+            lab.style.cursor = "pointer";
+            lab.htmlFor = "art-" + a.id;
+            cb.id = "art-" + a.id;
+            main.appendChild(cb);
+            main.appendChild(lab);
+            li.appendChild(main);
+            var badge = document.createElement("span");
+            badge.className = "badge " + (a.poc ? "badge--poc" : "badge--non-poc");
+            badge.textContent = a.poc ? "Included in this POC" : "Not generated in this POC";
+            li.appendChild(badge);
+            ul.appendChild(li);
+          });
+        }
+
+        function renderPreview() {
+          var pr = state.parseResult;
+          $("preview-fname").textContent = state.charterName || "(file)";
+          var w = $("list-warnings");
+          w.innerHTML = "";
+          (pr.warnings || []).forEach(function (x) {
+            var li = document.createElement("li");
+            li.textContent = x;
+            w.appendChild(li);
+          });
+          show($("panel-warnings-wrap"), (pr.warnings || []).length > 0);
+          var m = $("list-missing");
+          m.innerHTML = "";
+          (pr.missing_field_ids || []).forEach(function (x) {
+            var li = document.createElement("li");
+            li.textContent = x.replace(/_/g, " ");
+            m.appendChild(li);
+          });
+          show($("panel-missing-wrap"), (pr.missing_field_ids || []).length > 0);
+          var ed = $("facts-editor");
+          ed.innerHTML = "";
+          FACT_FIELDS.forEach(function (f) {
+            var row = document.createElement("div");
+            row.className = "fact-row";
+            var lab = document.createElement("div");
+            lab.className = "fact-label";
+            lab.textContent = f.label;
+            var inp = document.createElement("input");
+            inp.className = "fact-input";
+            inp.type = "text";
+            var v = state.facts[f.key];
+            inp.value = v == null ? "" : String(v);
+            inp.dataset.key = f.key;
+            inp.addEventListener("input", function () {
+              state.facts[f.key] = inp.value;
+            });
+            row.appendChild(lab);
+            row.appendChild(inp);
+            ed.appendChild(row);
+          });
+        }
+
+        function renderWorkspaceChrome() {
+          $("ws-charter-name").textContent = state.charterName || "—";
+          var ul = $("ws-selected-list");
+          ul.innerHTML = "";
+          ARTIFACTS.filter(function (a) {
+            return state.selected[a.id];
+          }).forEach(function (a) {
+            var li = document.createElement("li");
+            li.textContent = a.label;
+            if (!a.poc) {
+              var b = document.createElement("span");
+              b.className = "badge badge--non-poc";
+              b.style.fontSize = "0.55rem";
+              b.style.marginLeft = "0.35rem";
+              b.textContent = "Not in POC export";
+              li.appendChild(b);
+            }
+            ul.appendChild(li);
+          });
+          var sel = $("ws-section");
+          sel.innerHTML = "";
+          REVIEW_SECTIONS.forEach(function (s) {
+            var o = document.createElement("option");
+            o.value = s.id;
+            o.textContent = s.label;
+            sel.appendChild(o);
+          });
+          sel.value = state.activeSection;
+          $("ws-body").value = state.reviewBodies[state.activeSection] || "";
+          updateExportGate();
+        }
+
+        function updateExportGate() {
+          var n = blockingIds().length;
+          var el = $("ws-export-gate");
+          if (canExport()) {
+            el.textContent = "Ready for export";
+            el.className = "ws-export-ready";
+          } else {
+            el.textContent = "Blocked — " + n + " section(s)";
+            el.className = "ws-export-blocked";
+          }
+          $("btn-export").disabled = !canExport() || !state.sessionId;
+        }
+
+        function updateApprovalPill() {
+          var p = $("ws-approval-pill");
+          var st = state.approvals[state.activeSection];
+          p.textContent = st === "approved" ? "Approved" : "Pending";
+        }
+
+        function renderChat() {
+          var log = $("chat-log");
+          log.innerHTML = "";
+          state.chatMessages.forEach(function (msg) {
+            var div = document.createElement("div");
+            div.className = "ws-bubble " + (msg.role === "user" ? "user" : "asst");
+            if (msg.role !== "user") {
+              var sm = document.createElement("small");
+              sm.textContent = "Assistant";
+              div.appendChild(sm);
+            }
+            div.appendChild(document.createTextNode(msg.content));
+            log.appendChild(div);
+          });
+          log.scrollTop = log.scrollHeight;
+        }
+
+        function stubChatTurn(sectionId, userText, bodies) {
+          var snippet = (bodies[sectionId] || "").slice(0, 80);
+          return {
+            assistantMessage:
+              "**Questions**\n- Does this match the charter for section `" +
+              sectionId +
+              "`?\n\n**Suggestions**\n- Keep wording aligned with uploaded facts.\n\n_User said:_ " +
+              userText +
+              "\n_Current draft:_ " +
+              (snippet || "_(empty)_"),
+            suggestedBodyPatch: bodies[sectionId] || "",
+          };
+        }
+
+        function stubRegenerate(sectionId, bodies) {
+          var base = bodies[sectionId] || "";
+          return {
+            suggestedBody: base ? "[Regenerated] " + base : "[Regenerated draft for " + sectionId + "]",
+          };
+        }
+
+        function nextChatId() {
+          return "c" + Date.now() + Math.random().toString(16).slice(2);
+        }
+
+        document.getElementById("api-base").value = defaultApiBase();
+        function onApiBaseChange() {
+          initSession();
+        }
+        document.getElementById("api-base").addEventListener("change", onApiBaseChange);
+        document.getElementById("api-base").addEventListener("blur", onApiBaseChange);
+
+        renderArtifacts();
+        initSession();
+
+        $("charter-file").addEventListener("change", function () {
+          var f = $("charter-file").files && $("charter-file").files[0];
+          $("upload-file-name").textContent = f ? "Selected: " + f.name : "No file selected";
+          $("upload-file-name").className = f ? "file-ok" : "muted";
+          syncUploadButton();
+          updateUploadHints();
+        });
+
+        $("btn-select-all").addEventListener("click", function () {
+          ARTIFACTS.forEach(function (a) {
+            state.selected[a.id] = true;
+          });
+          renderArtifacts();
+        });
+
+        $("btn-to-preview").addEventListener("click", async function () {
+          $("upload-err").classList.add("hidden");
+          var f = $("charter-file").files[0];
+          if (!f) return;
+          if (!state.sessionId) {
+            $("upload-err").textContent = "Connecting to API…";
+            $("upload-err").classList.remove("hidden");
+            await initSession();
+            if (!state.sessionId) {
+              $("upload-err").textContent =
+                "Could not create a session. Start the API (e.g. .\\scripts\\start_poc.ps1), then set API base to http://127.0.0.1:8000 and try again.";
+              return;
+            }
+            $("upload-err").classList.add("hidden");
+          }
+          $("btn-to-preview").disabled = true;
+          try {
+            var fd = new FormData();
+            fd.append("file", f);
+            var r = await fetch(api("/api/parse-charter"), { method: "POST", body: fd });
+            var text = await r.text();
+            if (!r.ok) throw new Error(text || "Parse failed " + r.status);
+            state.parseResult = JSON.parse(text);
+            state.charterName = f.name;
+            state.facts = Object.assign({}, state.parseResult.source_facts || {});
+            renderPreview();
+            showStep("preview");
+          } catch (e) {
+            $("upload-err").textContent = e instanceof Error ? e.message : String(e);
+            $("upload-err").classList.remove("hidden");
+          } finally {
+            $("btn-to-preview").disabled = false;
+            syncUploadButton();
+          }
+        });
+
+        $("btn-back-upload").addEventListener("click", function () {
+          showStep("upload");
+        });
+
+        $("btn-to-workspace").addEventListener("click", function () {
+          renderWorkspaceChrome();
+          renderChat();
+          updateApprovalPill();
+          showStep("workspace");
+        });
+
+        $("btn-back-preview").addEventListener("click", function () {
+          showStep("preview");
+        });
+
+        $("ws-section").addEventListener("change", function () {
+          state.activeSection = $("ws-section").value;
+          $("ws-body").value = state.reviewBodies[state.activeSection] || "";
+          updateApprovalPill();
+        });
+
+        $("ws-body").addEventListener("input", function () {
+          state.reviewBodies[state.activeSection] = $("ws-body").value;
+        });
+
+        $("btn-approve-section").addEventListener("click", function () {
+          state.approvals[state.activeSection] = "approved";
+          updateApprovalPill();
+          updateExportGate();
+        });
+
+        $("btn-approve-all").addEventListener("click", function () {
+          reviewSectionsForGate().forEach(function (s) {
+            state.approvals[s.id] = "approved";
+          });
+          updateApprovalPill();
+          updateExportGate();
+        });
+
+        $("btn-regenerate").addEventListener("click", function () {
+          var id = state.activeSection;
+          $("ws-ai-status").textContent = "Regenerating…";
+          setTimeout(function () {
+            var res = stubRegenerate(id, state.reviewBodies);
+            state.reviewBodies[id] = res.suggestedBody;
+            if (state.activeSection === id) $("ws-body").value = res.suggestedBody;
+            state.chatMessages.push({
+              id: nextChatId(),
+              role: "assistant",
+              content: "Regenerated draft for **" + id + "**.",
+            });
+            renderChat();
+            $("ws-ai-status").textContent = "Idle";
+          }, 200);
+        });
+
+        $("btn-chat-send").addEventListener("click", async function () {
+          var t = $("chat-input").value.trim();
+          if (!t) return;
+          $("chat-input").value = "";
+          state.chatMessages.push({ id: nextChatId(), role: "user", content: t });
+          renderChat();
+          $("ws-ai-status").textContent = "Thinking…";
+          var sid = state.activeSection;
+          setTimeout(function () {
+            var res = stubChatTurn(sid, t, state.reviewBodies);
+            state.reviewBodies[sid] = res.suggestedBodyPatch;
+            if (state.activeSection === sid) $("ws-body").value = res.suggestedBodyPatch;
+            state.chatMessages.push({ id: nextChatId(), role: "assistant", content: res.assistantMessage });
+            state.assumptionCount = state.chatMessages.filter(function (m) {
+              return m.role === "assistant";
+            }).length;
+            renderChat();
+            $("ws-ai-status").textContent = "Idle";
+          }, 250);
+        });
+
+        function readHeader(res, name) {
+          return res.headers.get(name) || res.headers.get(name.toLowerCase()) || "";
+        }
+
+        $("btn-export").addEventListener("click", async function () {
+          $("ws-export-err").classList.add("hidden");
+          if (!state.sessionId || !canExport()) return;
+          $("btn-export").disabled = true;
+          try {
+            var selectedIds = Object.keys(state.selected).filter(function (k) {
+              return state.selected[k];
+            });
+            var payload = {
+              session_id: state.sessionId,
+              selected_artifact_ids: selectedIds,
+              source_facts: normalizeFacts(state.facts),
+              section_overrides: Object.assign({}, state.reviewBodies),
+              timeline_rows: [],
+              approvals: Object.assign({}, state.approvals),
+              metrics: {
+                overall_confidence_percent: state.confidenceOverall,
+                assumption_count: state.assumptionCount,
+              },
+            };
+            var r = await fetch(api("/api/export/package"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (!r.ok) {
+              var errText = await r.text();
+              throw new Error(errText || "Export " + r.status);
+            }
+            var blob = await r.blob();
+            if (state.exportBlobUrl) URL.revokeObjectURL(state.exportBlobUrl);
+            state.exportBlobUrl = URL.createObjectURL(blob);
+            var gen = readHeader(r, "X-Generated-Files");
+            var excl = readHeader(r, "X-Excluded-Artifacts");
+            state.exportMeta = {
+              files: gen
+                ? gen
+                    .split(",")
+                    .map(function (s) {
+                      return s.trim();
+                    })
+                    .filter(Boolean)
+                : [],
+              excluded: excl
+                ? excl
+                    .split(",")
+                    .map(function (s) {
+                      return s.trim();
+                    })
+                    .filter(Boolean)
+                : [],
+              confidence: Number(readHeader(r, "X-Confidence-Percent")) || state.confidenceOverall,
+              assumptions: Number(readHeader(r, "X-Assumption-Count")) || state.assumptionCount,
+            };
+            $("res-confidence").textContent = state.exportMeta.confidence + "%";
+            $("res-assumptions").textContent = String(state.exportMeta.assumptions);
+            $("res-files").textContent = state.exportMeta.files.length ? state.exportMeta.files.join(", ") : "(none)";
+            $("res-excluded").textContent = state.exportMeta.excluded.length ? state.exportMeta.excluded.join(", ") : "—";
+            $("res-download").href = state.exportBlobUrl;
+            await initSession();
+            showStep("results");
+          } catch (e) {
+            $("ws-export-err").textContent = e instanceof Error ? e.message : String(e);
+            $("ws-export-err").classList.remove("hidden");
+          } finally {
+            $("btn-export").disabled = !canExport() || !state.sessionId;
+            updateExportGate();
+          }
+        });
+
+        $("btn-restart").addEventListener("click", function () {
+          if (state.exportBlobUrl) URL.revokeObjectURL(state.exportBlobUrl);
+          state.exportBlobUrl = null;
+          state.parseResult = null;
+          state.charterName = "";
+          $("charter-file").value = "";
+          $("upload-file-name").textContent = "No file selected";
+          $("upload-file-name").className = "muted";
+          REVIEW_SECTIONS.forEach(function (s) {
+            state.reviewBodies[s.id] = "";
+            state.approvals[s.id] = "pending";
+          });
+          state.chatMessages = [];
+          state.assumptionCount = 0;
+          showStep("upload");
+          initSession();
+          syncUploadButton();
+        });
+      })();
+    </script>
+  </body>
+</html>

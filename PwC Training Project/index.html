@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Randy Alcalde · Senior PM & Technology Strategy Consultant</title>
+<style>
+/* ============================================================
+   RESET & TOKENS
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #07070a;
+  --bg-2:         #0d0d12;
+  --bg-card:      rgba(255,255,255,0.03);
+  --bg-card-h:    rgba(255,255,255,0.055);
+  --border:       rgba(255,255,255,0.07);
+  --border-h:     rgba(201,168,76,0.35);
+  --gold:         #C9A84C;
+  --gold-lt:      #E4C97A;
+  --gold-muted:   rgba(201,168,76,0.12);
+  --text:         #EDE8E0;
+  --text-2:       #9A9188;
+  --text-3:       #555048;
+  --serif:        Georgia, 'Times New Roman', serif;
+  --sans:         -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --mono:         'Courier New', Courier, monospace;
+  --ease:         cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Grain texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gold-muted); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.6rem 3rem;
+  transition: background 0.5s var(--ease), backdrop-filter 0.5s var(--ease), padding 0.4s var(--ease), border-color 0.5s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(7,7,10,0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 1rem 3rem;
+  border-bottom-color: var(--border);
+}
+
+.nav-brand {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-brand em { font-style: normal; color: var(--gold); }
+
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+/* hamburger hidden by default */
+.nav-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.nav-toggle span { display: block; width: 22px; height: 1.5px; background: var(--text-2); transition: all 0.3s; }
+
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+
+section { padding: 7rem 0; position: relative; }
+section + section { border-top: 1px solid var(--border); }
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 3.5rem;
+}
+.section-title em { font-style: italic; color: var(--text-2); }
+
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 9rem 2rem 7rem;
+  overflow: hidden;
+  border-top: none !important;
+}
+
+.hero-glow {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 900px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(201,168,76,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: riseIn 0.9s 0.15s var(--ease) forwards;
+}
+
+.hero-name {
+  font-family: var(--serif);
+  font-size: clamp(4rem, 11vw, 9rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+  color: var(--text);
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: riseIn 1s 0.3s var(--ease) forwards;
+}
+
+.hero-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: riseIn 0.9s 0.5s var(--ease) forwards;
+}
+.hero-rule-line { width: 60px; height: 1px; background: var(--gold); opacity: 0.6; }
+.hero-rule-diamond {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.hero-tagline {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 400;
+  color: var(--text-2);
+  max-width: 560px;
+  line-height: 1.8;
+  margin: 0 auto 3.5rem;
+  opacity: 0;
+  animation: riseIn 0.9s 0.65s var(--ease) forwards;
+}
+
+.hero-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 4rem;
+  opacity: 0;
+  animation: riseIn 0.9s 0.8s var(--ease) forwards;
+}
+.hero-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 2.5rem;
+}
+.hero-metric:not(:last-child) { border-right: 1px solid var(--border); }
+.metric-val {
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  color: var(--gold);
+  line-height: 1;
+}
+.metric-lbl {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-top: 0.35rem;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  opacity: 0;
+  animation: riseIn 0.9s 0.95s var(--ease) forwards;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 2.1rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  transition: all 0.3s var(--ease);
+  cursor: pointer;
+}
+.btn-gold {
+  background: var(--gold);
+  color: #07070a;
+  border: 1px solid var(--gold);
+}
+.btn-gold:hover { background: var(--gold-lt); border-color: var(--gold-lt); transform: translateY(-2px); }
+.btn-outline {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  animation: riseIn 1s 1.4s var(--ease) forwards;
+}
+.scroll-word {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.scroll-bar {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold) 0%, transparent 100%);
+  animation: scrollPulse 2.2s ease-in-out infinite;
+}
+
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 5rem;
+  align-items: start;
+}
+.about-text p {
+  color: var(--text-2);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  margin-bottom: 1.3rem;
+}
+.about-text p strong { color: var(--text); font-weight: 500; }
+.about-text p:last-child { margin-bottom: 0; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.6rem 1.25rem;
+  transition: all 0.4s var(--ease);
+}
+.stat-card:hover {
+  background: var(--bg-card-h);
+  border-color: var(--border-h);
+  transform: translateY(-4px);
+}
+.stat-val {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 0.45rem;
+}
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+
+/* ============================================================
+   EXPERIENCE TIMELINE
+   ============================================================ */
+.timeline { position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 8px; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--gold) 0%, rgba(201,168,76,0.08) 100%);
+}
+
+.tl-item {
+  position: relative;
+  padding-left: 3rem;
+  margin-bottom: 2.5rem;
+}
+.tl-item:last-child { margin-bottom: 0; }
+
+.tl-dot {
+  position: absolute;
+  left: -5px;
+  top: 1.1rem;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--gold);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.tl-item:hover .tl-dot {
+  background: var(--gold);
+  box-shadow: 0 0 14px rgba(201,168,76,0.5);
+}
+
+.tl-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2rem 2rem 1.75rem;
+  transition: all 0.4s var(--ease);
+}
+.tl-card:hover {
+  background: var(--bg-card-h);
+  border-color: var(--border-h);
+  transform: translateX(5px);
+}
+
+.tl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+.tl-role {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--text);
+}
+.tl-period {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  white-space: nowrap;
+  padding-top: 0.15rem;
+  flex-shrink: 0;
+}
+.tl-company {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.tl-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  background: var(--gold-muted);
+  border: 1px solid rgba(201,168,76,0.18);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+
+.tl-bullets { list-style: none; }
+.tl-bullets li {
+  position: relative;
+  padding-left: 1.1rem;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 0.45rem;
+}
+.tl-bullets li:last-child { margin-bottom: 0; }
+.tl-bullets li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: rgba(201,168,76,0.35);
+}
+
+
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.75rem;
+}
+.skill-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.75rem;
+  transition: all 0.4s var(--ease);
+}
+.skill-group:hover { background: var(--bg-card-h); border-color: var(--border-h); }
+
+.skill-group-name {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.skill-tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.skill-tag {
+  padding: 0.28rem 0.7rem;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+  transition: all 0.22s;
+  cursor: default;
+}
+.skill-tag:hover {
+  background: var(--gold-muted);
+  border-color: rgba(201,168,76,0.28);
+  color: var(--gold);
+}
+
+
+/* ============================================================
+   CERTIFICATIONS
+   ============================================================ */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.5rem;
+}
+.cert-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: all 0.4s var(--ease);
+}
+.cert-card:hover {
+  background: var(--bg-card-h);
+  border-color: var(--border-h);
+  transform: translateY(-4px);
+}
+/* --- timeline company row + logo --- */
+.tl-company-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+.tl-company { margin-bottom: 0; }
+.tl-logo {
+  height: 20px;
+  width: auto;
+  max-width: 88px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.32;
+  transition: filter 0.45s var(--ease), opacity 0.45s var(--ease);
+  display: block;
+  flex-shrink: 0;
+}
+.tl-card:hover .tl-logo { filter: none; opacity: 0.92; }
+
+/* --- cert card logo --- */
+.cert-icon {
+  height: 28px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+}
+.cert-logo-img {
+  height: 26px;
+  width: auto;
+  max-width: 130px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.38;
+  transition: filter 0.45s var(--ease), opacity 0.45s var(--ease);
+}
+.cert-card:hover .cert-logo-img { filter: none; opacity: 1; }
+
+/* --- logo strip (about section) --- */
+.logo-strip {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+.logo-strip-label {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 1.75rem;
+}
+.logo-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+.logo-strip-item img {
+  height: 26px;
+  width: auto;
+  max-width: 96px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.25;
+  transition: opacity 0.35s, filter 0.35s;
+  display: block;
+}
+.logo-strip-item img:hover { opacity: 0.72; }
+.cert-name {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+}
+.cert-issuer {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.cert-date {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--gold);
+  margin-top: auto;
+}
+
+
+/* ============================================================
+   EDUCATION
+   ============================================================ */
+.edu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 2rem;
+}
+.edu-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2rem;
+  transition: all 0.4s var(--ease);
+}
+.edu-card:hover { background: var(--bg-card-h); border-color: var(--border-h); transform: translateY(-4px); }
+
+.edu-degree { font-family: var(--serif); font-size: 1.1rem; color: var(--text); margin-bottom: 0.45rem; }
+.edu-school {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+.edu-period { font-family: var(--mono); font-size: 0.62rem; color: var(--text-3); margin-bottom: 0.9rem; }
+.edu-note { font-size: 0.88rem; color: var(--text-2); line-height: 1.65; }
+
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 3.5rem 0;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.footer-left {}
+.footer-fname { font-family: var(--serif); font-size: 1.5rem; color: var(--text); margin-bottom: 0.35rem; }
+.footer-sub {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+.footer-li-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.footer-li-link:hover { opacity: 0.65; }
+.footer-li-link svg { width: 15px; height: 15px; fill: currentColor; }
+
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+
+/* ============================================================
+   KEYFRAMES
+   ============================================================ */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; transform: scaleY(1) translateY(0); }
+  50%       { opacity: 0.25; transform: scaleY(0.55) translateY(0); }
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 860px) {
+  nav { padding: 1.3rem 1.5rem; }
+  nav.scrolled { padding: 0.8rem 1.5rem; }
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(7,7,10,0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 1.5rem;
+    gap: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-toggle { display: flex; }
+
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .hero-metrics { gap: 0; flex-wrap: wrap; }
+  .hero-metric { padding: 0.8rem 1.5rem; border-right: none !important; border-bottom: 1px solid var(--border); flex: 1 1 40%; }
+  .hero-rule-line { width: 40px; }
+  .hero-actions { flex-direction: column; align-items: center; }
+}
+
+@media (max-width: 480px) {
+  .hero-name { letter-spacing: -0.03em; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .tl-head { flex-direction: column; gap: 0.35rem; }
+  .tl-period { padding-top: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ====================== NAVIGATION ====================== -->
+<nav id="nav">
+  <a href="#hero" class="nav-brand">R<em>.</em>Alcalde</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certifications">Certifications</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <div class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+
+<!-- ====================== HERO ====================== -->
+<section id="hero">
+  <div class="hero-glow"></div>
+
+  <p class="hero-eyebrow">Mexico City &nbsp;·&nbsp; PwC Senior Associate &nbsp;·&nbsp; 8+ Years</p>
+
+  <h1 class="hero-name">Randy<br>Alcalde</h1>
+
+  <div class="hero-rule">
+    <div class="hero-rule-line"></div>
+    <div class="hero-rule-diamond"></div>
+    <div class="hero-rule-line"></div>
+  </div>
+
+  <p class="hero-tagline">
+    Technology Strategy Consultant &amp; Senior Project Manager —
+    bridging strategic vision with operational precision across
+    complex, multi-million-dollar digital initiatives.
+  </p>
+
+  <div class="hero-metrics">
+    <div class="hero-metric">
+      <span class="metric-val">8+</span>
+      <span class="metric-lbl">Years Experience</span>
+    </div>
+    <div class="hero-metric">
+      <span class="metric-val">$3M+</span>
+      <span class="metric-lbl">IT Projects Directed</span>
+    </div>
+    <div class="hero-metric">
+      <span class="metric-val">72%</span>
+      <span class="metric-lbl">Agent Deflection Rate</span>
+    </div>
+    <div class="hero-metric">
+      <span class="metric-val">10+</span>
+      <span class="metric-lbl">Certifications</span>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a href="https://www.linkedin.com/in/randy-alcalde/" target="_blank" rel="noopener" class="btn btn-gold">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      Connect on LinkedIn
+    </a>
+    <a href="#experience" class="btn btn-outline">View Work</a>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span class="scroll-word">Scroll</span>
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+
+<!-- ====================== ABOUT ====================== -->
+<section id="about">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">01 — Profile</p>
+      <h2 class="section-title">Strategic Consulting<br><em>meets Delivery Excellence</em></h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>With over <strong>8 years of experience</strong> spanning telecommunications, e-commerce, SaaS, and professional services, I operate at the intersection of technology strategy and execution — translating complex business challenges into actionable, high-impact roadmaps.</p>
+        <p>Currently a <strong>Senior Project Manager at PwC</strong>, I develop multi-sector Corporate Technology Strategy, direct multi-million-dollar IT initiatives, and mentor the next generation of consultants across Latin America.</p>
+        <p>My profile is anchored in <strong>SAFe Agile, cloud strategy, and digital product development</strong> — with a consistent record of on-time delivery, financial discipline, and stakeholder alignment in fast-paced, cross-functional environments.</p>
+      </div>
+      <div class="stat-grid reveal">
+        <div class="stat-card">
+          <div class="stat-val">$3M+</div>
+          <div class="stat-lbl">IT Projects Directed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">72%</div>
+          <div class="stat-lbl">Agent Deflection Rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">60%</div>
+          <div class="stat-lbl">Chatbot CSAT Uplift</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">100+</div>
+          <div class="stat-lbl">UATs Performed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-strip reveal">
+      <p class="logo-strip-label">Career Experience At</p>
+      <div class="logo-strip-row">
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/pwc.com" alt="PwC" onerror="this.style.display='none'"></div>
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/softtek.com" alt="Softtek" onerror="this.style.display='none'"></div>
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/shopee.com" alt="Shopee" onerror="this.style.display='none'"></div>
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/ericsson.com" alt="Ericsson" onerror="this.style.display='none'"></div>
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/bmwgroup.com" alt="BMW Group" onerror="this.style.display='none'"></div>
+        <div class="logo-strip-item"><img src="https://logo.clearbit.com/1n.group" alt="1N Group" onerror="this.style.display='none'"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== EXPERIENCE ====================== -->
+<section id="experience">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">02 — Career</p>
+      <h2 class="section-title">Experience <em>Timeline</em></h2>
+    </div>
+
+    <div class="timeline">
+
+      <!-- PwC -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Senior Project Manager, Senior Associate</div>
+              <div class="tl-company-row">
+                <div class="tl-company">PwC &nbsp;·&nbsp; México</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/pwc.com" alt="PwC" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Jun 2024 — Present</div>
+          </div>
+          <div class="tl-badges">
+            <span class="badge">Cloud Strategy</span>
+            <span class="badge">IT Consulting</span>
+            <span class="badge">$3M+ Projects</span>
+            <span class="badge">Talent Development</span>
+          </div>
+          <ul class="tl-bullets">
+            <li>Multi-sector Corporate Technology Strategy consultant — Data Center Modernization, Digital Product Strategy &amp; Syndication, Multi-cloud Strategy implementation.</li>
+            <li>Coordinated Cloud Strategy Playbooks to standardize proposal development, client engagement, and best practices across the practice.</li>
+            <li>Directed +$3M USD IT projects including Dashboard implementations, EDI Modernizations, Network Tech Refresh, and SaaS solutions.</li>
+            <li>Managed vendor relationships, budget forecasting, and financial audits for CapEx/OpEx compliance.</li>
+            <li>Active talent development through mentorship and coaching of associates, fostering professional growth within the team.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Softtek -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Project Manager &amp; Scrum Master</div>
+              <div class="tl-company-row">
+                <div class="tl-company">Softtek</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/softtek.com" alt="Softtek" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Dec 2022 — Jun 2024</div>
+          </div>
+          <div class="tl-badges">
+            <span class="badge">SaaS Education</span>
+            <span class="badge">$700K Budget</span>
+            <span class="badge">Azure SAML</span>
+            <span class="badge">Agile/Scrum</span>
+          </div>
+          <ul class="tl-bullets">
+            <li>Managed a USD 700K budget for a SaaS Educational Solution, coordinating cross-functional teams to comply with law regulations, standards, and user needs.</li>
+            <li>Led API migration from AppCentral to Ethos Ellucian and SSO modernization from CAS to Azure SAML for a private university application hub.</li>
+            <li>Oversaw implementation of new features across educational portals (Blackboard, Canvas, Office 365, HandShake, DegreeWorks, My College Roomie).</li>
+            <li>Maintained stakeholder alignment and business communication plans bridging technical and non-technical audiences.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Shopee -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Product Management — Operations</div>
+              <div class="tl-company-row">
+                <div class="tl-company">Shopee &nbsp;·&nbsp; Mexico &amp; Colombia</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/shopee.com" alt="Shopee" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Jan 2022 — Sep 2022</div>
+          </div>
+          <div class="tl-badges">
+            <span class="badge">E-Commerce</span>
+            <span class="badge">UAT</span>
+            <span class="badge">Chatbot</span>
+            <span class="badge">LATAM</span>
+          </div>
+          <ul class="tl-bullets">
+            <li>Performed 100+ User Acceptance Tests for Mexico and Colombia markets, validating E2E flow, integrations, bugs, and DevOps negotiations.</li>
+            <li>Standardized UAT methodology for frontend and backend systems across new feature releases in local markets.</li>
+            <li>Increased Chatbot CSAT up to 60% through continuous chat interaction analysis and user-driven solution implementation.</li>
+            <li>Achieved 72% live agent deflection rate by creating taskbots, help centre articles, and automated chat flows.</li>
+            <li>Managed stakeholder relationships with Regional and local cross-teams (CS, Logistics, Fraud, Marketing, Legal, Sellers).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Ericsson -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Project Planner → Team Leader → Project Administrator</div>
+              <div class="tl-company-row">
+                <div class="tl-company">Ericsson &nbsp;·&nbsp; LATAM</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/ericsson.com" alt="Ericsson" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Jul 2019 — Jan 2022</div>
+          </div>
+          <div class="tl-badges">
+            <span class="badge">Telecom</span>
+            <span class="badge">LATAM Operations</span>
+            <span class="badge">First Time Right</span>
+          </div>
+          <ul class="tl-bullets">
+            <li>Led 10+ implementation projects aligning LATAM construction projects with HQ "First Time Right" standards and tools.</li>
+            <li>Managed project planning, site tracker tool operations, KPI adherence, and SLA compliance for customer satisfaction.</li>
+            <li>Conducted product testing of new features on internal admin tools and client portals, reporting issues via DevOps channels.</li>
+            <li>Progressed from Project Administrator to Project Planner in 2.5 years, taking on increasing scope and leadership responsibilities.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- BMW -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Corporate Security Intern</div>
+              <div class="tl-company-row">
+                <div class="tl-company">BMW Group &nbsp;·&nbsp; San Luis Potosí, México</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/bmwgroup.com" alt="BMW Group" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Jul 2018 — Dec 2018</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>CCTV System Planning &amp; Design; technical management of Access Control, Speed Gates, Time Attendance, and Vehicle Barriers.</li>
+            <li>Risk Analysis for AEO compliance per ISO-27000; threats on roads and railways in Mexico.</li>
+            <li>Implemented Cargo Inspection Training for Security Guards aligned with AEO, BASC, and T-CPAT certifications.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Primer Nivel Group -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">DIAGEO Event Coordinator</div>
+              <div class="tl-company-row">
+                <div class="tl-company">Primer Nivel Group</div>
+                <img class="tl-logo" src="https://logo.clearbit.com/1n.group" alt="1N Group" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="tl-period">Feb 2017 — Jun 2018</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Specialist in customer service and inventory management for Diageo brands during high-profile events.</li>
+            <li>Negotiated with consumption centers to increase brand performance and sales growth.</li>
+            <li>Developed sales reports and competitor analysis to optimize marketing campaigns.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Productora Mexicana de Arroz -->
+      <div class="tl-item reveal">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-head">
+            <div>
+              <div class="tl-role">Quality Control Analyst</div>
+              <div class="tl-company-row">
+                <div class="tl-company">Productora Mexicana de Arroz</div>
+              </div>
+            </div>
+            <div class="tl-period">Dec 2016 — Jul 2017</div>
+          </div>
+          <ul class="tl-bullets">
+            <li>Monitored production flow machinery and performed quality control checks for finished goods.</li>
+            <li>Conducted quality inspections and audits for cargo transportation.</li>
+            <li>Implemented KPIs within the Quality Department to drive operational excellence.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== SKILLS ====================== -->
+<section id="skills">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">03 — Expertise</p>
+      <h2 class="section-title">Core <em>Competencies</em></h2>
+    </div>
+    <div class="skills-grid">
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Strategic Consulting</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Technology Strategy</span>
+          <span class="skill-tag">Cloud Strategy</span>
+          <span class="skill-tag">Digital Product Strategy</span>
+          <span class="skill-tag">Data Center Modernization</span>
+          <span class="skill-tag">Multi-cloud Management</span>
+          <span class="skill-tag">Proposal Development</span>
+          <span class="skill-tag">Client Proposals</span>
+          <span class="skill-tag">Tech Syndication</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Project &amp; Program Management</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Project Management</span>
+          <span class="skill-tag">Budget Forecasting</span>
+          <span class="skill-tag">Vendor Management</span>
+          <span class="skill-tag">Stakeholder Management</span>
+          <span class="skill-tag">Risk Management</span>
+          <span class="skill-tag">Financial Management</span>
+          <span class="skill-tag">CapEx / OpEx</span>
+          <span class="skill-tag">Resource Allocation</span>
+          <span class="skill-tag">Financial Audits</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Agile &amp; Delivery Frameworks</div>
+        <div class="skill-tags">
+          <span class="skill-tag">SAFe 6</span>
+          <span class="skill-tag">Scrum</span>
+          <span class="skill-tag">Large-Scale Scrum (LeSS)</span>
+          <span class="skill-tag">DevOps</span>
+          <span class="skill-tag">Sprint Planning</span>
+          <span class="skill-tag">Release Management</span>
+          <span class="skill-tag">MVP Delivery</span>
+          <span class="skill-tag">Agile Coaching</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Product &amp; Technology</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Product Management</span>
+          <span class="skill-tag">User Acceptance Testing</span>
+          <span class="skill-tag">Azure</span>
+          <span class="skill-tag">Cloud Computing</span>
+          <span class="skill-tag">SaaS</span>
+          <span class="skill-tag">API Development</span>
+          <span class="skill-tag">SSO / SAML</span>
+          <span class="skill-tag">EDI</span>
+          <span class="skill-tag">Automation</span>
+          <span class="skill-tag">AI / Chatbot</span>
+          <span class="skill-tag">E2E Testing</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Leadership &amp; People</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Talent Development</span>
+          <span class="skill-tag">Mentorship</span>
+          <span class="skill-tag">Coaching</span>
+          <span class="skill-tag">Cross-functional Teams</span>
+          <span class="skill-tag">Team Leadership</span>
+          <span class="skill-tag">People Development</span>
+          <span class="skill-tag">Facilitation</span>
+        </div>
+      </div>
+
+      <div class="skill-group reveal">
+        <div class="skill-group-name">Analysis &amp; Quality</div>
+        <div class="skill-tags">
+          <span class="skill-tag">KPI Reporting</span>
+          <span class="skill-tag">Six Sigma</span>
+          <span class="skill-tag">Quality Management</span>
+          <span class="skill-tag">Data Analysis</span>
+          <span class="skill-tag">Market Analysis</span>
+          <span class="skill-tag">Compliance</span>
+          <span class="skill-tag">Operational Excellence</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== CERTIFICATIONS ====================== -->
+<section id="certifications">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">04 — Credentials</p>
+      <h2 class="section-title">Professional <em>Certifications</em></h2>
+    </div>
+    <div class="cert-grid">
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/aws.amazon.com" alt="AWS" onerror="this.style.display='none'"></div>
+        <div class="cert-name">AWS Certified AI Practitioner (Foundational)</div>
+        <div class="cert-issuer">Amazon Web Services (AWS)</div>
+        <div class="cert-date">Issued 2024</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/scaledagile.com" alt="Scaled Agile" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Certified SAFe® 6 Product Owner / Product Manager</div>
+        <div class="cert-issuer">Scaled Agile, Inc.</div>
+        <div class="cert-date">Mar 2025 · Expires Nov 2026</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/scaledagile.com" alt="Scaled Agile" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Certified SAFe® 6 Scrum Master</div>
+        <div class="cert-issuer">Scaled Agile, Inc.</div>
+        <div class="cert-date">Jan 2025 · Expires Nov 2026</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/scaledagile.com" alt="Scaled Agile" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Certified SAFe® 6 Agilist</div>
+        <div class="cert-issuer">Scaled Agile, Inc.</div>
+        <div class="cert-date">Nov 2024 · Expires Nov 2026</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/devopsinstitute.com" alt="DevOps Institute" onerror="this.style.display='none'"></div>
+        <div class="cert-name">DevOps Foundation</div>
+        <div class="cert-issuer">DevOps Institute</div>
+        <div class="cert-date">Nov 2025 · Expires Nov 2026</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/certiprof.com" alt="CertiProf" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Scrum Master Professional Certificate (SMPC®)</div>
+        <div class="cert-issuer">CertiProf</div>
+        <div class="cert-date">Dec 2022</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/certiprof.com" alt="CertiProf" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Certified Scrum Product Owner® (CSPO®)</div>
+        <div class="cert-issuer">CertiProf</div>
+        <div class="cert-date">Feb 2022</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/vmedu.com" alt="SCRUMstudy" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Scrum Fundamentals Certified</div>
+        <div class="cert-issuer">SCRUMstudy</div>
+        <div class="cert-date">May 2021</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/vmedu.com" alt="6sigmastudy" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Six Sigma Yellow Belt Professional</div>
+        <div class="cert-issuer">6sigmastudy</div>
+        <div class="cert-date">May 2021</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/pmi.org" alt="PMI" onerror="this.style.display='none'"></div>
+        <div class="cert-name">Certified Associate in Project Management (CAPM)®</div>
+        <div class="cert-issuer">Project Management Institute</div>
+        <div class="cert-date">Dec 2020</div>
+      </div>
+
+      <div class="cert-card reveal">
+        <div class="cert-icon"><img class="cert-logo-img" src="https://logo.clearbit.com/efset.org" alt="EF SET" onerror="this.style.display='none'"></div>
+        <div class="cert-name">EF SET English Certificate — C1 Advanced</div>
+        <div class="cert-issuer">EF Standard English Test</div>
+        <div class="cert-date">63/100 · C1 Advanced</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== EDUCATION ====================== -->
+<section id="education">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">05 — Education</p>
+      <h2 class="section-title">Academic <em>Background</em></h2>
+    </div>
+    <div class="edu-grid">
+
+      <div class="edu-card reveal">
+        <img class="cert-logo-img" src="https://logo.clearbit.com/tecnm.mx" alt="TecNM" onerror="this.style.display='none'" style="margin-bottom:0.75rem;">
+        <div class="edu-degree">B.Eng., Industrial Engineering</div>
+        <div class="edu-school">Instituto Tecnológico de Veracruz</div>
+        <div class="edu-period">2014 — 2018 &nbsp;·&nbsp; GPA 91</div>
+        <div class="edu-note">Four-year engineering program with specialization in industrial processes, quality management, and project planning. Activities included competitive swimming.</div>
+      </div>
+
+      <div class="edu-card reveal">
+        <img class="cert-logo-img" src="https://logo.clearbit.com/kaplaninternational.com" alt="Kaplan" onerror="this.style.display='none'" style="margin-bottom:0.75rem;">
+        <div class="edu-degree">English Language Immersion</div>
+        <div class="edu-school">Kaplan International / Golden West College</div>
+        <div class="edu-period">2017 &nbsp;·&nbsp; Sydney, AU &amp; Los Angeles, CA</div>
+        <div class="edu-note">Full English language immersion abroad, awarded via scholarship by the Mexican Government. Achieved C1 Advanced proficiency (EF SET 63/100).</div>
+      </div>
+
+      <div class="edu-card reveal">
+        <img class="cert-logo-img" src="https://logo.clearbit.com/globalknowledge.com" alt="Global Knowledge" onerror="this.style.display='none'" style="margin-bottom:0.75rem;">
+        <div class="edu-degree">PMP® Exam Preparation Bootcamp</div>
+        <div class="edu-school">Global Knowledge</div>
+        <div class="edu-period">2020 &nbsp;·&nbsp; 36 PDUs</div>
+        <div class="edu-note">Intensive PMP® exam preparation based on PMBOK® 6th Edition, earning 36 Professional Development Units (PDUs) toward PMI certification.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== FOOTER ====================== -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <div class="footer-fname">Randy Alcalde</div>
+        <div class="footer-sub">Senior Project Manager &nbsp;·&nbsp; Technology Strategy Consultant &nbsp;·&nbsp; Mexico City</div>
+      </div>
+      <a href="https://www.linkedin.com/in/randy-alcalde/" target="_blank" rel="noopener" class="footer-li-link">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        linkedin.com/in/randy-alcalde
+      </a>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+/* ============================================================
+   NAV — scroll state + mobile toggle
+   ============================================================ */
+const nav = document.getElementById('nav');
+const navLinks = document.getElementById('navLinks');
+const navToggle = document.getElementById('navToggle');
+
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+navToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('open');
+});
+
+/* Close mobile menu when a link is clicked */
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => navLinks.classList.remove('open'));
+});
+
+
+/* ============================================================
+   SCROLL REVEAL — staggered siblings
+   ============================================================ */
+const reveals = document.querySelectorAll('.reveal');
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+/* Apply stagger delay to grid/list siblings */
+const staggerParents = [
+  '.timeline', '.skills-grid', '.cert-grid', '.edu-grid', '.stat-grid'
+];
+staggerParents.forEach(selector => {
+  document.querySelectorAll(selector).forEach(parent => {
+    parent.querySelectorAll(':scope > .reveal').forEach((child, i) => {
+      child.style.transitionDelay = `${i * 70}ms`;
+    });
+  });
+});
+
+reveals.forEach(el => io.observe(el));
+
+
+/* ============================================================
+   ACTIVE NAV LINK — highlight section in view
+   ============================================================ */
+const sections = document.querySelectorAll('section[id]');
+const navAnchors = document.querySelectorAll('.nav-links a');
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.getAttribute('id');
+      navAnchors.forEach(a => {
+        a.style.color = a.getAttribute('href') === `#${id}` ? 'var(--gold)' : '';
+      });
+    }
+  });
+}, { threshold: 0.4 });
+
+sections.forEach(s => sectionObserver.observe(s));
+</script>
+
+</body>
+</html>

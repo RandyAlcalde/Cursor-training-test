@@ -1,0 +1,12 @@
+{
+  "name": "charter-poc",
+  "private": true,
+  "description": "Run scripts from repo root (frontend lives in ./frontend).",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:ui": "npm --prefix frontend run build:embed",
+    "test:frontend": "npm --prefix frontend run test"
+  }
+}
