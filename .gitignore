@@ -1,0 +1,5 @@
+# Track only the PwC Training Project portfolio
+*
+!.gitignore
+!PwC Training Project/
+!PwC Training Project/**
